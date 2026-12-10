@@ -21,7 +21,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",syste
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--cor);outline-offset:2px}
-.stage{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.stage{height:100%;display:flex;flex-direction:column}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(2vw,16px);background:var(--indbg);color:#fff;font-size:14px}
 .ctl b{font-weight:600}
 .ctl .seg{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
@@ -29,10 +29,10 @@ button{cursor:pointer}
 .ctl .seg button.on{background:#fff;color:#2b3484;font-weight:600}
 .ctl .note{opacity:.85;margin-left:auto}
 .ctl .lnk{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;padding:5px 14px;min-height:32px}
-.wrap{display:grid;place-items:center;min-height:0;height:100%}
-.device{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-size:calc(16px*var(--z,1));container-type:inline-size}
+.wrap{flex:1 1 0;min-height:0;position:relative;display:grid;place-items:center}
+.device{position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--ink);font-size:calc(16px*var(--z,1));container-type:inline-size}
 .stage.phone .wrap{background:linear-gradient(160deg,var(--indbg),#151a4a);padding:18px}
-.stage.phone .device{width:390px;max-width:100%;height:min(844px,100%);border:10px solid #0b0c16;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.stage.phone .device{position:relative;inset:auto;width:390px;max-width:100%;height:min(844px,100%);border:10px solid #0b0c16;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .device.rd{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:.01em}
 .device.hc{--bg:#000;--ink:#fff;--mut:#f2f2f2;--line:#fff;--ind:#ffe14d;--indbg:#000;--cor:#ffe14d;--corbg:#ffe14d;--land:#000;--blk:#222;--st:#555;--riv:#4aa3ff;--pan:#111;--ok:#7dffb0}
 .device.hc .logo path:first-child{fill:#ffe14d}
@@ -225,7 +225,7 @@ nav.tabs{border-top:1px solid var(--line);justify-content:space-around;padding:4
 .dlg{border-radius:20px 20px 0 0;max-height:94%;padding:18px 16px 26px;width:100%}
 h2{font-size:1.45em}
 }
-@media(max-width:760px){.ctl{display:none}.stage.phone .wrap{padding:0;background:none}.stage.phone .device{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}}
+@media(max-width:760px){.ctl{display:none}.stage.phone .wrap{padding:0;background:none}.stage.phone .device{position:absolute;inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}}
 </style>
 </head>
 <body>
