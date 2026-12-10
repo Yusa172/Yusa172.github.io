@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The City That Remembers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday app mock-up, calm and warm: memories of a wool town
+   IDEA a shipped social-map app; the city as a hillside of contour rings, indigo like dyed wool, coral for memories you can read
+   PICTURE the illustrated Covilhã map with story pins, the user dot and the unlock zone
+   COLOUR white ground, wool indigo #2b3484 leading, granite land, one coral #e5484d for unlocked memories
+   TYPE Fraunces for place and story titles + Instrument Sans for the interface; Atkinson Hyperlegible in accessible mode
+   LAYOUT site: top bar with 3 tabs, map left and place panel right; app (narrow container): bottom tab bar, full map, bottom sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10122a);--ink:light-dark(#161a36,#ecebf5);--mut:light-dark(#575c7a,#a9adc8);--line:light-dark(#e4e2ea,#2b2e50);--ind:light-dark(#2b3484,#a3acff);--indbg:light-dark(#2b3484,#2f3680);--cor:light-dark(#d93a40,#ff6b70);--corbg:#e5484d;--land:light-dark(#ece7df,#191c37);--blk:light-dark(#dcd5ca,#23274a);--st:light-dark(#ffffff,#2d3158);--riv:light-dark(#9db7e6,#3d5aa6);--pan:light-dark(#f5f4f8,#161936);--ok:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.stage{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(2vw,16px);background:var(--indbg);color:#fff;font-size:14px}
+.ctl b{font-weight:600}
+.ctl .seg{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.ctl .seg button{border:0;background:none;color:#fff;padding:5px 14px;border-radius:999px;min-height:32px}
+.ctl .seg button.on{background:#fff;color:#2b3484;font-weight:600}
+.ctl .note{opacity:.85;margin-left:auto}
+.ctl .lnk{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;padding:5px 14px;min-height:32px}
+.wrap{display:grid;place-items:center;min-height:0;height:100%}
+.device{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-size:calc(16px*var(--z,1));container-type:inline-size}
+.stage.phone .wrap{background:linear-gradient(160deg,var(--indbg),#151a4a);padding:18px}
+.stage.phone .device{width:390px;max-width:100%;height:min(844px,100%);border:10px solid #0b0c16;border-radius:46px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.device.rd{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:.01em}
+.device.hc{--bg:#000;--ink:#fff;--mut:#f2f2f2;--line:#fff;--ind:#ffe14d;--indbg:#000;--cor:#ffe14d;--corbg:#ffe14d;--land:#000;--blk:#222;--st:#555;--riv:#4aa3ff;--pan:#111;--ok:#7dffb0}
+.device.hc .logo path:first-child{fill:#ffe14d}
+.device.hc .logo path+path{stroke:#000}
+.device.hc .av{border:2px solid #fff}
+.device.calm *{animation:none!important;transition:none!important}
+.app{height:100%;display:grid;grid-template:"hd nav tl" auto "mn mn mn" minmax(0,1fr)/auto 1fr auto}
+.hd{grid-area:hd;display:flex;align-items:center;gap:10px;padding:10px 20px}
+.logo{width:34px;height:34px;flex:none}
+.brand{font:600 1.15em/1.1 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.brand small{display:block;font:500 .7em/1.2 "Instrument Sans",sans-serif;color:var(--mut);letter-spacing:0}
+.device.rd .brand small{font-family:inherit}
+nav.tabs{grid-area:nav;display:flex;justify-content:center;gap:6px;padding:8px}
+.tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 16px;border-radius:999px;color:var(--mut);font-weight:500;min-height:44px}
+.tab.on{background:var(--pan);color:var(--ind);font-weight:600}
+.tl{grid-area:tl;display:flex;align-items:center;gap:6px;padding:8px 16px}
+.ib{border:0;background:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative;color:var(--ink)}
+.ib:hover,.tab:hover{background:var(--pan)}
+.badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--corbg);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
+.device.hc .badge{color:#000}
+.av{width:36px;height:36px;border-radius:50%;background:var(--indbg);color:#fff;display:grid;place-items:center;font-weight:600;font-size:.85em}
+main{grid-area:mn;position:relative;min-height:0;border-top:1px solid var(--line)}
+.view{display:none;height:100%;overflow:auto}
+.view.on{display:block}
+#v-mapa.on{display:grid;grid-template-columns:minmax(0,1fr) 390px;overflow:hidden}
+svg.i{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mapbox{position:relative;overflow:hidden;background:var(--land);touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;user-select:none}
+#map text{font-family:"Instrument Sans",sans-serif;paint-order:stroke;stroke:var(--land);stroke-width:5px;stroke-linejoin:round}
+.device.rd #map text{font-family:"Atkinson Hyperlegible",sans-serif}
+.pin{cursor:pointer}
+.pin .dot{fill:var(--bg);stroke:var(--ind);stroke-width:3}
+.pin.u .dot{fill:var(--corbg);stroke:var(--bg)}
+.pin .n{fill:#fff;stroke:none!important;font-weight:600;font-size:17px;text-anchor:middle}
+.device.hc .pin .n{fill:#000}
+.pin .lk{fill:var(--ind)}
+.pin .lb{fill:var(--ink);font-size:15px;font-weight:600;text-anchor:middle}
+.pin.sel .dot{stroke-width:6}
+.pin.sd .acc{fill:var(--ok)}
+.zone{fill:var(--cor);fill-opacity:.1;stroke:var(--cor);stroke-dasharray:6 6;stroke-width:2}
+.me{fill:#3d7bff;stroke:#fff;stroke-width:3}
+.pulse{fill:#3d7bff;opacity:.25;transform-box:fill-box;transform-origin:center;animation:pl 2.4s ease-out infinite}
+@keyframes pl{from{transform:scale(.6);opacity:.45}to{transform:scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.mapctl{position:absolute;right:14px;bottom:14px;display:grid;gap:6px}
+.mapctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:1.3em;display:grid;place-items:center}
+.qday{position:absolute;left:14px;top:14px;right:76px;max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(20,20,50,.12)}
+.qday p{margin:0;font:500 1.02em/1.3 Fraunces,Georgia,serif}
+.device.rd .qday p,.device.rd h2,.device.rd h3,.device.rd .st-t{font-family:inherit}
+.qday small{display:block;color:var(--mut);font:500 .78em "Instrument Sans",sans-serif}
+.legend{position:absolute;left:14px;bottom:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.8em;display:flex;gap:12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.fab{position:absolute;right:14px;top:14px;width:52px;height:52px;border-radius:16px;border:0;background:var(--corbg);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(229,72,77,.35)}
+.device.hc .fab{color:#000}
+.sheet{border-left:1px solid var(--line);overflow:auto;padding:20px;background:var(--bg)}
+.grab{display:none}
+h2{font:600 1.65em/1.08 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h3{font:600 1.15em/1.2 Fraunces,Georgia,serif;margin:22px 0 10px}
+.meta{color:var(--mut);font-size:.88em;display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip input{accent-color:var(--corbg);margin:0 6px 0 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 11px;font-size:.82em;min-height:32px;display:inline-flex;align-items:center}
+button.chip.on{background:var(--indbg);border-color:var(--indbg);color:#fff}
+.device.hc button.chip.on{color:#000;background:#ffe14d;border-color:#ffe14d}
+.lockbox{background:var(--pan);border-radius:14px;padding:14px;margin:14px 0}
+.lockbox p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:var(--indbg);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.device.hc .btn:not(.sec){color:#000;background:#ffe14d}
+.device.hc .bar i,.device.hc .bar.me i{background:#fff}
+.device.hc .bub.mine{background:#ffe14d}
+.btn.sec{background:var(--bg);color:var(--ind);border:1.5px solid var(--ind)}
+.btn.cor{background:var(--corbg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.88em;border-radius:10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--bg);display:block;width:100%;text-align:left}
+button.card:hover{border-color:var(--ind)}
+.st-t{font:600 1.08em/1.25 Fraunces,Georgia,serif;margin:0 0 4px;display:flex;gap:8px;align-items:flex-start}
+.st-t svg{margin-top:2px;color:var(--mut)}
+.tz{margin:0;color:var(--mut);font-size:.92em}
+.via{color:var(--cor);font-size:.82em;font-weight:600}
+.ask{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85em}
+.empty{color:var(--mut);font-size:.92em}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;padding:24px max(3vw,16px);max-width:1240px;margin:0 auto}
+.segc{display:none}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label,.lbl{font-weight:600;font-size:.92em}
+input[type=text],input[type=search],input[type=email],input[type=password],select,textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:max(16px,1em);width:100%}
+textarea{min-height:130px;resize:vertical}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px}
+.person{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.person .who{flex:1}
+.person small{display:block;color:var(--mut)}
+.eu{max-width:1240px;margin:0 auto;padding:24px max(3vw,16px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.panel h3{margin-top:0}
+.prof{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:var(--pan);border:0}
+.prof .av{width:72px;height:72px;font-size:1.5em}
+.stats{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
+.stats div{font:600 1.9em/1 Fraunces,Georgia,serif}
+.stats small{display:block;font:500 .42em/1.3 "Instrument Sans",sans-serif;color:var(--mut);margin-top:4px}
+.minimap{height:220px;border-radius:12px;overflow:hidden;background:var(--land);position:relative}
+.minimap svg{position:absolute;inset:0;width:100%;height:100%}
+.priv{display:inline-flex;gap:4px;align-items:center;font-size:.78em;color:var(--mut)}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0;font-size:.9em}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--indbg)}
+.bar.me i{background:var(--corbg)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.status{font-size:.78em;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--pan);color:var(--mut)}
+.status.ok{color:var(--ok)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.sw input{width:22px;height:22px;accent-color:var(--corbg);flex:none}
+.modal{position:absolute;inset:0;background:rgba(10,12,32,.5);display:none;place-items:center;padding:20px;z-index:20}
+.modal.on{display:grid}
+.dlg{background:var(--bg);border-radius:18px;width:min(680px,100%);max-height:100%;overflow:auto;padding:22px;position:relative}
+.x{position:absolute;right:10px;top:10px}
+.media{border-radius:12px;overflow:hidden;background:var(--pan);margin:14px 0 6px;position:relative}
+.media svg{display:block;width:100%;height:auto}
+.media img{display:block;width:100%}
+.alt{font-size:.82em;color:var(--mut);margin:0 0 12px}
+.cmp{position:relative}
+.cmp .top{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+.cmp .div{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff}
+.cmp .yr{position:absolute;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:.8em;padding:2px 8px;border-radius:6px}
+.cmp input{width:100%;accent-color:var(--corbg);margin:8px 0}
+.aud{display:flex;align-items:center;gap:12px;padding:12px;background:var(--pan);border-radius:12px;margin:14px 0}
+.aud .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--corbg);color:#fff;display:grid;place-items:center;flex:none}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:40px}
+.wave i{flex:1;background:var(--mut);opacity:.45;border-radius:2px}
+.wave i.p{background:var(--cor);opacity:1}
+.vid{aspect-ratio:16/9;background:#111;display:grid;place-items:center;color:#fff;position:relative}
+.vid .cc{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:4px 10px;border-radius:6px;font-size:.9em;width:max-content;max-width:90%;text-align:center}
+.body{font-size:1.04em;line-height:1.65;max-width:62ch}
+.acts{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:16px 0}
+.act{border:0;background:none;display:inline-flex;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;min-height:44px;color:var(--ink)}
+.act:hover{background:var(--pan)}
+.act.on{color:var(--cor)}
+.act.on svg{fill:currentColor}
+.cm{padding:8px 0;border-bottom:1px solid var(--line);font-size:.94em}
+.cm b{display:block;font-size:.88em}
+.check{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:.94em}
+.check i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+.check i.d{background:var(--ok);border-color:var(--ok)}
+.toast{position:absolute;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;transition:.25s;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;max-width:min(92%,460px);font-size:.94em;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.flash{box-shadow:inset 0 0 0 6px var(--cor)}
+.reg{position:absolute;inset:0;background:var(--bg);z-index:30;overflow:auto;display:none}
+.reg.on{display:block}
+.regin{max-width:560px;margin:0 auto;padding:28px 20px 40px}
+.steps{display:flex;gap:6px;margin:0 0 18px}
+.steps i{height:5px;flex:1;border-radius:3px;background:var(--line)}
+.steps i.d{background:var(--corbg)}
+.need{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;cursor:pointer}
+.need input{width:24px;height:24px;margin-top:2px;accent-color:var(--corbg);flex:none}
+.need b{display:block}
+.need small{color:var(--mut);font-size:.88em}
+.need:has(input:checked){border-color:var(--cor);background:var(--pan)}
+.chat{display:grid;gap:8px;margin:14px 0}
+.bub{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--pan);font-size:.94em}
+.bub.mine{justify-self:end;background:var(--indbg);color:#fff}
+.device.hc .bub.mine{color:#000}
+.hint{font-size:.85em;color:var(--mut)}
+.tagacc{display:inline-flex;gap:4px;align-items:center;color:var(--ok);font-size:.82em;font-weight:600}
+@container (max-width:760px){
+.app{grid-template:"hd tl" auto "mn mn" minmax(0,1fr) "nav nav" auto/1fr auto}
+.hd{padding:8px 14px}
+.tl{padding:4px 8px}
+nav.tabs{border-top:1px solid var(--line);justify-content:space-around;padding:4px 4px 8px;gap:0;background:var(--bg)}
+.tab{flex-direction:column;gap:2px;font-size:.72em;padding:6px 4px;border-radius:12px;flex:1;max-width:140px}
+.tab.on{background:none}
+.tab svg{width:26px;height:26px}
+#v-mapa.on{display:block;position:relative}
+.mapbox{position:absolute;inset:0}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:62%;border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(20,20,50,.16);transform:translateY(105%);transition:transform .28s;padding:8px 16px 20px;z-index:5}
+.sheet.open{transform:none}
+.grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px;border:0;padding:0}
+.legend{display:none}
+.qday{right:76px;padding:8px 10px;gap:8px}
+.qday p{font-size:.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qday .btn{min-height:40px;padding:6px 10px;font-size:.82em}
+.split{grid-template-columns:minmax(0,1fr);padding:14px 14px 24px;gap:0}
+.segc{display:flex;margin-bottom:12px}
+.segc button{flex:1}
+.split>.col.hid{display:none}
+.eu{grid-template-columns:minmax(0,1fr);padding:14px}
+.stats{margin-left:0;width:100%;justify-content:space-between}
+.modal{padding:0;place-items:end stretch}
+.dlg{border-radius:20px 20px 0 0;max-height:94%;padding:18px 16px 26px;width:100%}
+h2{font-size:1.45em}
+}
+@media(max-width:760px){.ctl{display:none}.stage.phone .wrap{padding:0;background:none}.stage.phone .device{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="ctl" role="toolbar" aria-label="Controlos da apresentação">
+    <b>Protótipo</b>
+    <span>Ver como</span>
+    <div class="seg"><button data-mode="site">Site</button><button data-mode="app">App</button></div>
+    <button class="lnk" data-mode="registo">Registo acessível</button>
+    <span class="note">Lugares reais da Covilhã. Mapa, pessoas e histórias são ilustrativos.</span>
+  </div>
+  <div class="wrap">
+    <div class="device" id="dev">
+      <div class="app">
+        <div class="hd">
+          <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 38s13-11.5 13-22a13 13 0 1 0-26 0c0 10.5 13 22 13 22z" fill="var(--indbg)"/><path d="M11 18c3-4 6-4 9 0s6 4 9 0M11 23c3-4 6-4 9 0s6 4 9 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+          <div class="brand">The City That Remembers<small>Covilhã</small></div>
+        </div>
+        <nav class="tabs" aria-label="Secções">
+          <button class="tab" data-tab="mapa"></button>
+          <button class="tab" data-tab="descobrir"></button>
+          <button class="tab" data-tab="eu"></button>
+        </nav>
+        <div class="tl">
+          <button class="ib" id="bell" aria-label="Notificações"></button>
+          <button class="ib" id="meav" aria-label="A minha área"><span class="av">BL</span></button>
+        </div>
+        <main>
+          <section class="view" id="v-mapa" aria-label="Mapa da cidade">
+            <div class="mapbox">
+              <svg id="map" role="img" aria-label="Mapa ilustrativo da Covilhã com lugares que guardam histórias"></svg>
+              <div class="qday" id="qday"></div>
+              <button class="fab" id="fab" aria-label="Publicar uma memória"></button>
+              <div class="legend"><span><i style="background:var(--corbg)"></i>Desbloqueado</span><span><i style="border:3px solid var(--ind)"></i>Por descobrir</span><span><i style="background:#3d7bff"></i>Estás aqui</span></div>
+              <div class="mapctl"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zme" aria-label="Centrar em mim"></button></div>
+            </div>
+            <aside class="sheet" id="sheet" aria-live="polite"></aside>
+          </section>
+          <section class="view" id="v-descobrir" aria-label="Descobrir"></section>
+          <section class="view" id="v-eu" aria-label="A minha área"></section>
+        </main>
+        <div class="modal" id="modal"><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
+        <div class="reg" id="reg" role="dialog" aria-modal="true" aria-label="Criar conta"></div>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+map:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+disc:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>',
+me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+bell:'<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>',
+lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>',
+save:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+reply:'<svg viewBox="0 0 24 24"><path d="M10 8 4 13l6 5"/><path d="M4 13h10a6 6 0 0 1 6 6"/></svg>',
+play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+pause:'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>',
+plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2.4"/></svg>',
+flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
+voice:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+loc:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+msg:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+step:'<svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.8"/><path d="M12 7v6h5M9 9.5a6 6 0 1 0 6.5 8.5"/></svg>'};
+const ic=n=>I[n].replace('<svg','<svg class="i" aria-hidden="true"');
+const P=[
+{id:'p1',n:'Praça do Município',d:'O centro da cidade, entre a Câmara e o pelourinho. Ponto de encontro de várias gerações.',x:520,y:330,fr:[],sd:true},
+{id:'p2',n:'Real Fábrica de Panos',d:'Hoje faz parte do Museu de Lanifícios da UBI. Durante séculos foi uma fábrica de lã.',x:640,y:452,fr:['Rita C.','Tomás B.'],sd:true},
+{id:'p3',n:'Jardim Público',d:'Árvores antigas, coreto e bancos à sombra no meio da cidade.',x:415,y:240,fr:[],sd:true},
+{id:'p4',n:'Rua Direita',d:'A rua comercial de várias gerações, a descer do centro.',x:445,y:408,fr:['Inês R.'],sd:false},
+{id:'p5',n:'Ponte pedonal da Carpinteira',d:'Atravessa o vale da ribeira e liga dois lados da cidade.',x:262,y:150,fr:['Inês R.'],sd:true},
+{id:'p6',n:'Escola Secundária Campos Melo',d:'Um dos liceus mais antigos da região.',x:690,y:265,fr:['Tomás B.'],sd:true},
+{id:'p7',n:'Estação de comboios',d:'Chegadas, partidas e despedidas.',x:858,y:572,fr:['Rita C.'],sd:true},
+{id:'p8',n:'Fábricas da Ribeira da Goldra',d:'Ruínas de antigas fábricas de lanifícios junto ao rio.',x:318,y:566,fr:[],sd:false}];
+const TH=['Amor e relacionamentos','Família','Infância','Amizade','Saudade','Perda e luto','Migração','Trabalho','Crescimento pessoal','Momentos felizes','Mudanças de vida','Recomeços','Histórias engraçadas','Memórias antigas'];
+const ST=[
+{id:'s1',p:'p1',t:'O banco onde a minha avó esperava o autocarro',th:['Família','Infância'],a:'Marta S.',yr:2008,ty:'Testemunho pessoal',f:'texto',lk:34,tz:'Todas as quintas-feiras ela chegava meia hora antes, só para ver quem passava.',b:'Todas as quintas-feiras a minha avó apanhava o autocarro para o Tortosendo e chegava sempre meia hora antes. Dizia que era para não perder o lugar, mas eu sabia que era para ver quem passava. Sentava-me ao lado dela com um pacote de rebuçados e ela ia-me contando a vida de toda a gente: aquele senhor tinha sido tecelão, aquela senhora tinha casado duas vezes. O banco ainda lá está. Quando passo na praça sento-me uns minutos, mesmo sem autocarro para apanhar.',cm:[['Inês R.','A minha avó fazia exatamente o mesmo. Se calhar conheciam-se.'],['João P.','Fez-me lembrar a minha.']]},
+{id:'s2',p:'p1',t:'Primeiro encontro, ao pé do relógio',th:['Amor e relacionamentos'],a:'Anónimo',yr:1987,ty:'Testemunho pessoal',f:'foto',lk:51,alt:'Fotografia a preto e branco de um casal jovem encostado a um muro, com a fachada da Câmara ao fundo.',tz:'Ela chegou quarenta minutos atrasada. Esperei na mesma.',b:'Combinámos às seis, ao pé do relógio da Câmara. Ela chegou quarenta minutos atrasada porque o pai não a deixava sair. Esperei na mesma, a fingir que lia o jornal três vezes seguidas. Fomos comer uma torrada à pastelaria e falámos até fecharem as portas. Casámos dois anos depois. Esta fotografia foi tirada por um amigo, uns meses mais tarde, no mesmo sítio.',cm:[]},
+{id:'s3',p:'p1',t:'A praça em 1962 e hoje',th:['Memórias antigas','Mudanças de vida'],a:'Albano F.',yr:1962,ty:'Registo histórico',f:'antes',lk:62,src:'Fotografia do arquivo da família. A data está escrita no verso.',alt:'Duas fotografias tiradas do mesmo ângulo: em 1962, com carros e bancas de feira; hoje, com esplanadas e peões.',tz:'Antes havia carros estacionados no meio da praça. Desliza para comparar.',b:'O meu pai tirou a primeira fotografia num domingo de feira, em 1962. Na altura os carros estacionavam no meio da praça e havia mais bancas do que bancos. Tirei a segunda do mesmo ângulo, em outubro deste ano. Os edifícios quase não mudaram. Mudou a forma como as pessoas usam o espaço.',cm:[]},
+{id:'s4',p:'p3',t:'Domingos de gelado e pombos',th:['Infância','Momentos felizes'],a:'Inês R.',yr:2004,ty:'Testemunho pessoal',f:'texto',lk:22,tz:'O meu irmão tinha medo dos pombos. Eu passava a tarde a persegui-los.',b:'Aos domingos o meu pai levava-nos ao Jardim depois do almoço. Comprávamos um gelado no quiosque e ficávamos no coreto. O meu irmão tinha medo dos pombos e eu passava a tarde a persegui-los para ele se rir (e às vezes chorar). Hoje é ele que leva a filha ao mesmo coreto. Os pombos continuam lá, bastante mais gordos.',cm:[]},
+{id:'s5',p:'p3',t:'Onde decidi ficar',th:['Migração','Recomeços'],a:'Djamila T.',yr:2023,ty:'Testemunho pessoal',f:'audio',dur:'1:48',lk:40,tz:'Cheguei da Praia para estudar na UBI e passei o primeiro inverno a contar os dias para ir embora.',b:'Cheguei da cidade da Praia em setembro, para estudar na UBI. O primeiro inverno foi duro: nunca tinha visto neve e não conhecia ninguém. Num sábado de março sentei-me neste jardim e uma senhora mais velha começou a falar comigo sobre Cabo Verde, porque o marido tinha lá trabalhado. Ficámos duas horas a conversar. Foi nesse dia que decidi ficar. Ainda a visito.',cm:[['Rita C.','Que história tão bonita, Djamila.']]},
+{id:'s6',p:'p2',t:'Trinta anos ao som dos teares',th:['Trabalho','Memórias antigas'],a:'Joaquim M.',yr:1958,ty:'Testemunho pessoal',f:'audio',dur:'2:31',lk:77,tz:'Entrei na fábrica com catorze anos. O barulho era tanto que aprendemos a falar com as mãos.',b:'Entrei na fábrica com catorze anos, em 1958. O barulho dos teares era tanto que aprendemos a falar com as mãos: havia um gesto para o encarregado, outro para a hora do almoço, outro para dizer que a máquina tinha parado. Saí em 1988, quando a secção fechou. Ainda hoje, quando ouço uma máquina de costura, sinto a vibração no peito.',cm:[['Graça L.','Respondi com a minha história, Sr. Joaquim. Lembra-se do turno da noite?']]},
+{id:'s7',p:'p2',t:'Eu era do turno da noite',th:['Trabalho','Amizade'],a:'Graça L.',yr:1972,ty:'Testemunho pessoal',f:'texto',re:'s6',lk:45,tz:'Em resposta ao Sr. Joaquim: as mulheres da noite também tinham os seus gestos.',b:'Li a história do Sr. Joaquim e reconheci os gestos. No turno da noite éramos quase só mulheres e inventámos os nossos: um para avisar que vinha o encarregado, outro para dizer «estou cansada, cobre-me cinco minutos». Às três da manhã partilhávamos a sopa que cada uma trazia de casa. Algumas dessas colegas ainda hoje são as minhas melhores amigas.',cm:[]},
+{id:'s8',p:'p2',t:'O cheiro da lã lavada',th:['Memórias antigas','Família'],a:'Rui C.',yr:1979,ty:'Memória familiar',f:'foto',lk:19,alt:'Fotografia de meadas de lã penduradas a secar num pátio de pedra.',tz:'O meu avô dizia que se sabia o dia da semana pelo cheiro da rua.',b:'O meu avô trabalhou na lavagem da lã e dizia que se sabia o dia da semana pelo cheiro da rua. Não cheguei a conhecer a fábrica a funcionar, mas a minha mãe guardou esta fotografia das meadas a secar no pátio. Quando visitei o museu com a escola reconheci o pátio e fiquei calado o resto da visita.',cm:[]},
+{id:'s9',p:'p4',t:'A loja de tecidos do meu pai',th:['Família','Trabalho'],a:'Helena V.',yr:1981,ty:'Memória familiar',f:'texto',lk:28,tz:'O balcão tinha uma régua de latão pregada. Ninguém media tecido tão depressa como ele.',b:'O meu pai teve uma loja de tecidos na Rua Direita durante vinte e dois anos. O balcão tinha uma régua de latão pregada e ninguém media um metro de fazenda tão depressa como ele. As clientes traziam o molde do vestido num papel de jornal. A loja fechou em 1999 e hoje vende telemóveis, mas a régua continua lá, debaixo do balcão novo. O dono atual mostrou-ma.',cm:[]},
+{id:'s10',p:'p4',t:'Natal de 1975, rua cheia',th:['Momentos felizes','Memórias antigas'],a:'Carlos D.',yr:1975,ty:'Testemunho pessoal',f:'video',lk:31,alt:'Vídeo em Super 8 da rua iluminada, com pessoas de casaco a sair das lojas.',tz:'Filmado em Super 8 pelo meu tio, que nunca acertava no foco.',b:'O meu tio comprou uma câmara Super 8 em 1975 e filmou tudo nesse Natal, quase sempre desfocado. Neste bocado vê-se a Rua Direita cheia, com as luzes acesas e gente a sair das lojas carregada de embrulhos. Digitalizámos o filme no ano passado e a minha mãe reconheceu-se aos vinte anos, de lenço vermelho.',cm:[]},
+{id:'s11',p:'p5',t:'A notícia chegou a meio da ponte',th:['Crescimento pessoal','Mudanças de vida'],a:'Tiago A.',yr:2019,ty:'Testemunho pessoal',f:'texto',lk:38,tz:'Abri o email das colocações a meio da ponte e parei. As pessoas tiveram de se desviar.',b:'Ia a atravessar a ponte quando recebi o email das colocações. Parei a meio, com a cidade de um lado e a ribeira lá em baixo, e as pessoas tiveram de se desviar. Tinha entrado em Medicina na UBI, na cidade onde cresci. Liguei à minha mãe ali mesmo. Quando tenho um dia mau no hospital volto à ponte e paro no mesmo sítio.',cm:[]},
+{id:'s12',p:'p5',t:'Fotografias de casamento na ponte',th:['Amor e relacionamentos'],a:'Inês R.',yr:2021,ty:'Testemunho pessoal',f:'foto',lk:26,alt:'Fotografia de um casal na ponte pedonal, com a encosta da cidade ao fundo.',tz:'Escolhemos a ponte porque foi onde nos cruzámos pela primeira vez.',b:'Escolhemos a ponte para as fotografias do casamento porque foi onde nos cruzámos pela primeira vez, ele a ir para as aulas e eu a voltar. O fotógrafo achou estranho fotografar num sítio de betão. Nós achámos perfeito.',cm:[]},
+{id:'s13',p:'p6',t:'A professora que me ensinou a ler poesia',th:['Crescimento pessoal'],a:'Sofia M.',yr:1996,ty:'Testemunho pessoal',f:'texto',lk:33,tz:'Abria as janelas da sala para lermos poesia em voz alta a olhar para a serra.',b:'No 10.º ano tive uma professora de Português que abria as janelas da sala para lermos poesia em voz alta a olhar para a serra. Achávamos aquilo ridículo. Eu era a mais envergonhada da turma e ela pediu-me para ler primeiro. Hoje dou aulas de Português noutra cidade e, de vez em quando, também abro as janelas.',cm:[]},
+{id:'s14',p:'p6',t:'A fuga pelo muro do recreio',th:['Histórias engraçadas','Amizade'],a:'Anónimo',yr:2011,ty:'Testemunho pessoal',f:'texto',lk:58,tz:'Éramos quatro. Só um ficou preso no muro: o filho do diretor de turma.',b:'Éramos quatro e queríamos ir ao café antes do teste de Matemática. Saltámos o muro do fundo do recreio; três conseguiram e o quarto ficou pendurado pelo casaco. Era o filho do diretor de turma. Voltámos todos para o ajudar a descer e fomos apanhados em conjunto. Fizemos o teste na mesma, de castigo, na primeira fila.',cm:[]},
+{id:'s15',p:'p7',t:'O comboio para França',th:['Migração','Saudade'],a:'Maria do Céu P.',yr:1969,ty:'Testemunho pessoal',f:'audio',dur:'3:05',lk:64,tz:'Ficámos na plataforma até deixarmos de ver o último vagão.',b:'Em 1969 o meu pai partiu daqui para França. Levava uma mala de cartão e um saco com pão e chouriço. A minha mãe não chorou na estação, só em casa. Ficámos na plataforma até deixarmos de ver o último vagão. Ele voltou três anos depois com um rádio de pilhas e uma bicicleta para mim. Gravei esta história a pensar nos meus netos, que nunca o conheceram.',cm:[]},
+{id:'s16',p:'p7',t:'Voltar quarenta anos depois',th:['Recomeços','Saudade'],a:'Fernando G.',yr:2016,ty:'Testemunho pessoal',f:'foto',lk:29,alt:'Fotografia de um homem de costas na plataforma da estação, com duas malas.',tz:'Saí daqui com dezanove anos. Voltei reformado e a estação parecia mais pequena.',b:'Saí da Covilhã com dezanove anos para trabalhar no Luxemburgo. Voltei em 2016, reformado. Pedi ao meu filho para me tirar esta fotografia logo à saída do comboio. A estação parecia-me muito mais pequena do que me lembrava, e a serra muito maior.',cm:[]},
+{id:'s17',p:'p8',t:'Quando o rio mudava de cor',th:['Memórias antigas','Infância'],a:'Lurdes A.',yr:1965,ty:'Testemunho pessoal',f:'texto',lk:47,tz:'Conforme o dia, a água descia azul, vermelha ou verde. Achávamos que era magia.',b:'Quando eu era pequena, a água da ribeira mudava de cor conforme os tingimentos das fábricas: havia dias azuis, dias vermelhos, dias verdes. As crianças da rua achavam que era magia e faziam apostas sobre a cor do dia seguinte. Só mais tarde percebi o que aquilo significava para o rio. Hoje a água corre limpa e as fábricas são ruínas.',cm:[]},
+{id:'s18',p:'p8',t:'O meu primeiro ordenado',th:['Trabalho','Família'],a:'Manuel J.',yr:1971,ty:'Testemunho pessoal',f:'texto',lk:24,tz:'Entregava o envelope fechado à minha mãe, que me devolvia vinte escudos para o cinema.',b:'Comecei a trabalhar numa das fábricas da Goldra com quinze anos, na cardação. Entregava o envelope do ordenado fechado à minha mãe, que me devolvia vinte escudos para o cinema. A fábrica fechou nos anos oitenta. Ainda consigo apontar, nas ruínas, a janela onde ficava a minha máquina.',cm:[]}];
+const QS=['Que lugar te lembra a tua infância?','Que lugar te faz lembrar alguém de quem tens saudades?','Onde aconteceu algo que mudou a tua vida?','Qual é o lugar onde gostas de estar quando precisas de pensar?','Que espaço gostarias que nunca desaparecesse?','Qual foi o sítio onde viveste um dos dias mais felizes da tua vida?','Que lugar te lembra uma pessoa que já não está contigo?'];
+const GQ=['Porque é que este lugar é importante para ti?','Que história está por trás desta fotografia?','O que aconteceu aqui?','Que memória guardas deste espaço?'];
+const ME0={x:534,y:352};
+const qi=new Date().getDate()%QS.length;
+let S;
+const fresh=()=>({me:{...ME0},unl:new Set(['p1','p3']),sh:{},used:false,pend:null,ref:new Set(),sel:null,saved:new Set(['s6']),liked:new Set(),mine:[],
+mem:[{id:'m1',x:404,y:268,t:'O banco onde estudei para os exames',yr:2024,b:'Passei o junho inteiro neste banco com as fotocópias de Teorias da Comunicação.'},{id:'m2',x:575,y:300,t:'Primeiro jantar com as colegas de casa',yr:2023,b:'Pizza fria e um brinde com sumo, porque ninguém se lembrou de comprar vinho.'},{id:'m3',x:300,y:420,t:'Áudio: a minha avó a cantar',yr:2020,b:'Gravei-a no telemóvel numa visita. Não quero que isto se perca.'}],
+inreq:[{who:'Tomás B.',sid:'s4',st:'pend'}],notif:[['Inês R. publicou uma história na Ponte pedonal da Carpinteira.','há 2 h'],['Nova história num lugar que desbloqueaste: Jardim Público.','ontem'],['Tomás B. pediu-te acesso a uma história.','ontem']],unread:3,
+rank:true,acc:{z:1},tab:'mapa',seg:'temas',th:new Set(),q:'',fp:'',fe:'',so:'desc',as:'Nome',dm:'Amigos',
+chat:{'Rita C.':[['Rita C.','Viste a história da estação? Lembrei-me logo do teu avô.',0],['me','Ainda não consegui desbloquear! Partilhas comigo?',1]],'Tomás B.':[['Tomás B.','Amanhã vamos à fábrica a seguir às aulas?',0]],'Inês R.':[]}});
+S=fresh();
+const dev=$('#dev'),stage=$('#stage'),svg=$('#map'),sheet=$('#sheet'),modal=$('#modal'),dlg=$('#dlg'),reg=$('#reg');
+const all=()=>ST.concat(S.mine.filter(m=>m.ok));
+const story=id=>all().find(s=>s.id===id)||S.mine.find(s=>s.id===id);
+const place=id=>P.find(p=>p.id===id);
+const read=s=>s.mine||S.unl.has(s.p)||!!S.sh[s.id];
+const inP=id=>all().filter(s=>s.p===id);
+const U=2.2;
+const dist=p=>Math.hypot(p.x-S.me.x,p.y-S.me.y);
+const fd=p=>{const m=dist(p)*U;return m<1000?'a '+Math.max(10,Math.round(m/10)*10)+' m':'a '+(m/1000).toFixed(1).replace('.',',')+' km'};
+const rad=()=>S.acc.mob?140:45;
+const near=p=>dist(p)<=rad();
+const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+let tt;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200);if(S.acc.vis){dev.classList.add('flash');setTimeout(()=>dev.classList.remove('flash'),700)}};
+const notify=m=>{S.notif.unshift([m,'agora']);S.unread++;bell()};
+const bell=()=>{$('#bell').innerHTML=ic('bell')+(S.unread?`<span class="badge">${S.unread}</span>`:'')};
+/* map */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const STREETS=['M262,150 C330,190 375,220 415,240','M415,240 C465,280 495,305 520,330','M520,330 C500,362 470,388 445,408','M445,408 C415,462 365,520 318,566','M520,330 C580,310 635,288 690,265','M520,330 C560,382 600,420 640,452','M640,452 C720,500 790,540 858,572','M690,265 C770,248 870,238 1300,228','M858,572 C960,600 1060,610 1300,600','M318,566 C240,604 140,644 -300,700','M262,150 C190,118 90,60 -300,0','M415,240 C380,300 360,360 300,420 S200,500 -300,520'];
+const world=(()=>{seed=7;let g='<rect x="-700" y="-700" width="2500" height="2100" fill="var(--land)"/>';
+[1200,1040,890,750,620,500,390,290,200].forEach(r=>g+=`<ellipse cx="40" cy="20" rx="${r}" ry="${r*.8}" fill="var(--ind)" opacity=".045"/>`);
+for(let k=0;k<90;k++){const a=rnd()*6.283,d=40+rnd()*300,x=520+Math.cos(a)*d*1.25,y=380+Math.sin(a)*d*.85,w=14+rnd()*26,h=10+rnd()*18;g+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="3" fill="var(--blk)" transform="rotate(${(rnd()*40-20).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`}
+g+='<path d="M-300,40 C100,90 200,150 300,140 S620,60 1300,110" stroke="var(--riv)" stroke-width="9" fill="none"/><path d="M-300,650 C100,600 250,590 340,585 S700,650 1300,625" stroke="var(--riv)" stroke-width="9" fill="none"/>';
+STREETS.forEach(d=>g+=`<path d="${d}" stroke="var(--line)" stroke-width="14" fill="none" stroke-linecap="round"/>`);
+STREETS.forEach(d=>g+=`<path d="${d}" stroke="var(--st)" stroke-width="9" fill="none" stroke-linecap="round"/>`);
+g+='<text x="620" y="95" font-size="14" fill="var(--riv)" font-style="italic">Ribeira da Carpinteira</text><text x="520" y="640" font-size="14" fill="var(--riv)" font-style="italic">Ribeira da Goldra</text>';
+return g})();
+const vb={cx:540,cy:380,w:0};
+const setVB=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!vb.w){if(W<600){vb.w=560;vb.cx=S.me.x;vb.cy=S.me.y+40}else{vb.w=Math.max(1000,700*W/H)*1.02;vb.cx=540;vb.cy=380}}const h=vb.w*H/W;svg.setAttribute('viewBox',`${(vb.cx-vb.w/2).toFixed(1)} ${(vb.cy-h/2).toFixed(1)} ${vb.w.toFixed(1)} ${h.toFixed(1)}`)};
+const pins=()=>{let g=world;const sp=S.sel&&place(S.sel);
+if(sp&&!S.unl.has(sp.id))g+=`<circle class="zone" cx="${sp.x}" cy="${sp.y}" r="${rad()}"/>`;
+P.forEach(p=>{const u=S.unl.has(p.id),n=inP(p.id).length;
+g+=`<g class="pin${u?' u':''}${S.sel===p.id?' sel':''}${S.acc.mob&&p.sd?' sd':''}" data-p="${p.id}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${esc(p.n)}, ${n} histórias, ${u?'desbloqueado':'por descobrir'}"><circle r="34" fill="transparent"/><circle class="dot" r="22"/>`+
+(u?`<text class="n" dy="6">${n}</text>`:`<g class="lk"><rect x="-7" y="-2" width="14" height="11" rx="2"/><path d="M-4.5,-2 v-3.5 a4.5,4.5 0 0 1 9,0 v3.5" fill="none" stroke="var(--ind)" stroke-width="2.4"/></g>`)+
+(S.acc.mob&&p.sd?`<circle class="acc" cx="17" cy="-17" r="7"/>`:'')+`<text class="lb" y="44">${esc(p.n)}</text></g>`});
+g+=`<g transform="translate(${S.me.x.toFixed(1)} ${S.me.y.toFixed(1)})"><circle class="pulse" r="14"/><circle class="me" r="8"/></g>`;
+svg.innerHTML=g;setVB()};
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:vb.cx,cy:vb.cy,m:false,pin:e.target.closest('.pin')};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.m=true;if(drag.m){const k=vb.w/svg.clientWidth;vb.cx=drag.cx-dx*k;vb.cy=drag.cy-dy*k;setVB()}});
+svg.addEventListener('pointerup',()=>{if(drag&&!drag.m){if(drag.pin)sel(drag.pin.dataset.p);else{S.sel=null;sheet.classList.remove('open');pins();sheetR()}}drag=null});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel(g.dataset.p)}});
+const ro=new ResizeObserver(setVB);ro.observe(svg);
+$('#zin').onclick=()=>{vb.w=Math.max(300,vb.w*.8);setVB()};
+$('#zout').onclick=()=>{vb.w=Math.min(1700,vb.w*1.25);setVB()};
+$('#zme').innerHTML=ic('loc');$('#zme').onclick=()=>{vb.cx=S.me.x;vb.cy=S.me.y;setVB()};
+$('#fab').innerHTML=ic('plus');$('#fab').onclick=()=>pub({p:S.sel||'p1'});
+const sel=id=>{S.sel=id;pins();sheetR();sheet.classList.add('open');sheet.scrollTop=0};
+const walk=id=>{const p=place(id),a={...S.me},b={x:p.x+14,y:p.y+16},t0=performance.now(),D=S.acc.calm||matchMedia('(prefers-reduced-motion: reduce)').matches?1:1100;
+const f=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;S.me={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e};pins();if(k<1)requestAnimationFrame(f);else{sheetR();toast('Chegaste a '+p.n+'. Já podes desbloquear.')}};requestAnimationFrame(f)};
+const unlock=id=>{const p=place(id);S.unl.add(id);pins();sheetR();toast(p.n+' desbloqueado. As histórias ficam na tua conta para sempre.')};
+const ask=(sid,who)=>{if(S.used){toast('Já recebeste um acesso hoje. Volta a pedir amanhã.');return}S.pend={sid,who};rer();toast('Pedido enviado a '+who+'.');
+setTimeout(()=>{S.pend=null;if(who==='Tomás B.'){S.ref.add(sid+who);toast('Tomás B. recusou. Não conta para o teu limite de hoje.');notify('Tomás B. recusou o teu pedido de acesso.')}else{S.sh[sid]=who;S.used=true;toast(who+' partilhou contigo «'+story(sid).t+'».');notify(who+' aceitou o teu pedido de acesso.')}rer()},1700)};
+const card=s=>{const r=read(s),p=place(s.p),fr=p.fr.filter(f=>!S.unl.has(s.p));
+let h=`<div class="card"><p class="st-t">${r?'':ic('lock')}<span>${esc(s.t)}</span></p><p class="tz">${esc(s.tz)}</p><div class="meta" style="margin-top:6px"><span>${esc(s.th.join(' · '))}</span><span>${s.yr}</span><span>${esc(s.a)}</span></div>`;
+if(S.sh[s.id])h+=`<div class="via">História descoberta através de ${esc(S.sh[s.id])}</div>`;
+if(r)h+=`<div class="ask"><button class="btn sm" data-open="${s.id}">Ler história</button></div>`;
+else if(fr.length){h+='<div class="ask">';if(S.pend&&S.pend.sid===s.id)h+=`<span class="hint">A aguardar resposta de ${esc(S.pend.who)}…</span>`;else fr.forEach(f=>{const no=S.ref.has(s.id+f);h+=`<button class="btn sec sm" data-ask="${s.id}" data-who="${esc(f)}" ${no||S.used?'disabled':''}>${no?f+' recusou':'Pedir a '+esc(f)}</button>`});h+='</div>'}
+return h+'</div>'};
+const sheetR=()=>{const p=S.sel&&place(S.sel);let h='<button class="grab" aria-label="Fechar painel" data-close-sheet></button>';
+if(!p){const L=[...P].sort((a,b)=>dist(a)-dist(b));h+=`<h2>Perto de ti</h2><p class="meta">${S.unl.size} de ${P.length} lugares desbloqueados</p>`+L.map(q=>`<button class="card" data-sel="${q.id}"><p class="st-t">${S.unl.has(q.id)?'':ic('lock')}<span>${esc(q.n)}</span></p><div class="meta"><span>${fd(q)}</span><span>${inP(q.id).length} histórias</span>${q.fr.length&&!S.unl.has(q.id)?`<span>${esc(q.fr[0])} já desbloqueou</span>`:''}</div></button>`).join('');sheet.innerHTML=h;return}
+const u=S.unl.has(p.id),ss=inP(p.id),ths=[...new Set(ss.flatMap(s=>s.th))];
+h+=`<h2>${esc(p.n)}</h2><div class="meta"><span><b>${ss.length}</b> histórias</span><span>${near(p)?'Estás aqui':fd(p)}</span>${p.sd?`<span class="tagacc">${ic('step')}Acesso sem degraus</span>`:''}</div><p>${esc(p.d)}</p><div class="chips">${ths.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`;
+if(!u){h+=`<div class="lockbox"><p><b>Para ler estas histórias tens de vir cá.</b> No telemóvel o desbloqueio acontece quando estás a menos de ${Math.round(rad()*U/10)*10} m${S.acc.mob?' (zona alargada para mobilidade reduzida)':''}.</p>`+(p.fr.length?`<p class="hint">${esc(names(p.fr))} já ${p.fr.length>1?'desbloquearam':'desbloqueou'} este lugar. Podes pedir acesso a uma história por dia.</p>`:'')+
+`<div class="row">${near(p)?`<button class="btn cor" data-unl="${p.id}">Desbloquear lugar</button>`:`<button class="btn" data-walk="${p.id}">Simular: ir até lá</button><button class="btn sec" disabled>Desbloquear</button>`}</div></div>`}
+else h+=`<div class="row" style="margin:8px 0 4px"><button class="btn cor sm" data-pub="${p.id}">${ic('plus')}Publicar uma memória aqui</button></div>`;
+h+=ss.map(card).join('');sheet.innerHTML=h};
+/* story */
+const photo=(sd,old)=>{seed=sd;let g=`<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" role="presentation"><defs><linearGradient id="sk${sd}${old?'o':'n'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${old?'#d9d6cf':'#9fb6ea'}"/><stop offset="1" stop-color="${old?'#b8b4ab':'#e9d9cf'}"/></linearGradient></defs><rect width="600" height="340" fill="url(#sk${sd}${old?'o':'n'})"/><path d="M0,190 C120,120 260,150 360,110 S520,90 600,120 V340 H0Z" fill="${old?'#8f8a80':'#7d8fb8'}"/>`;
+for(let k=0;k<9;k++){const x=k*70-10+rnd()*20,w=60+rnd()*30,h=70+rnd()*90;g+=`<rect x="${x.toFixed(0)}" y="${(330-h-40).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${old?['#6e6a63','#7c776f','#5f5b55'][k%3]:['#2b3484','#4b56a8','#e5484d'][k%3]}" opacity="${old?1:.85}"/>`;for(let j=0;j<3;j++)g+=`<rect x="${(x+10+j*18).toFixed(0)}" y="${(330-h-25).toFixed(0)}" width="9" height="13" fill="${old?'#cfcac0':'#f6f1ea'}"/>`}
+return g+`<rect y="290" width="600" height="50" fill="${old?'#57534d':'#3a3f63'}"/></svg>`};
+let au=null;
+const media=s=>{if(s.img)return`<div class="media"><img src="${s.img}" alt="${esc(s.alt||s.t)}"></div>`;
+if(s.f==='foto')return`<div class="media">${photo(s.id.length*13+s.yr,s.yr<1990)}</div><p class="alt">Descrição da imagem: ${esc(s.alt)}</p>`;
+if(s.f==='antes')return`<div class="media cmp" id="cmp">${photo(41,false)}<div class="top" id="cmpt">${photo(41,true)}</div><i class="div" id="cmpd"></i><span class="yr" style="left:8px">1962</span><span class="yr" style="right:8px">Hoje</span></div><input type="range" id="cmpr" min="0" max="100" value="50" aria-label="Comparar 1962 com hoje"><p class="alt">Descrição da imagem: ${esc(s.alt)}</p>`;
+if(s.f==='audio'){seed=s.yr;return`<div class="aud"><button class="play" id="aplay" aria-label="Ouvir gravação">${ic('play')}</button><div class="wave" id="wave">${Array.from({length:48},()=>`<i style="height:${(20+rnd()*80).toFixed(0)}%"></i>`).join('')}</div><span>${s.dur}</span></div>`}
+if(s.f==='video')return`<div class="media vid">${ic('play').replace('class="i"','class="i" style="width:56px;height:56px"')}<span class="cc">${S.acc.leg?esc(s.b.split('. ')[0])+'.':'Legendas disponíveis (CC)'}</span></div><p class="alt">Descrição do vídeo: ${esc(s.alt)}</p>`;return''};
+const open=id=>{const s=story(id),p=place(s.p),reps=all().filter(r=>r.re===id),par=s.re&&story(s.re);
+let h=`<button class="ib x" data-x aria-label="Fechar">${ic('x')}</button><div class="meta"><button class="chip" data-gop="${p.id}">${esc(p.n)}</button><span>${s.yr}</span><span>${esc(s.ty)}</span></div><h2 style="margin-top:10px">${esc(s.t)}</h2><div class="meta"><span>por <b>${esc(s.a)}</b></span>${s.th.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
+if(S.sh[id])h+=`<p class="via">História descoberta através de ${esc(S.sh[id])}</p>`;
+if(par)h+=`<p class="hint">Em resposta a <button class="chip" data-open="${par.id}">${esc(par.t)}</button></p>`;
+h+=media(s);h+=s.f==='audio'?`<details ${S.acc.leg?'open':''}><summary><b>Transcrição</b></summary><p class="body">${esc(s.b)}</p></details>`:`<p class="body">${esc(s.b)}</p>`;
+if(s.src)h+=`<p class="hint"><b>Fonte:</b> ${esc(s.src)}</p>`;
+const lk=S.liked.has(id),sv=S.saved.has(id);
+h+=`<div class="acts"><button class="act${lk?' on':''}" data-like="${id}">${ic('heart')}${s.lk+(lk?1:0)}</button><button class="act${sv?' on':''}" data-save="${id}">${ic('save')}${sv?'Guardada':'Guardar'}</button><button class="act" data-reply="${id}">${ic('reply')}Responder com uma história</button><button class="act" data-speak="${id}">${ic('voice')}Ouvir</button><button class="act" data-rep>${ic('flag')}Denunciar</button></div>`;
+if(reps.length)h+=`<h3>Respostas com histórias</h3>`+reps.map(card).join('');
+h+=`<h3>Comentários</h3>${s.cm.length?s.cm.map(c=>`<div class="cm"><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join(''):'<p class="empty">Ainda sem comentários.</p>'}<form id="cmf" class="row" style="margin-top:10px"><input type="text" id="cmi" placeholder="Escreve um comentário" aria-label="Comentário" style="flex:1"><button class="btn sm">Enviar</button></form>`;
+dlg.innerHTML=h;dlg.dataset.s=id;show();
+const r=$('#cmpr');if(r)r.oninput=()=>{$('#cmpt').style.clipPath=`inset(0 ${100-r.value}% 0 0)`;$('#cmpd').style.left=r.value+'%'};
+const ap=$('#aplay');if(ap){let k=0;const bars=[...document.querySelectorAll('#wave i')];ap.onclick=()=>{if(au){clearInterval(au);au=null;ap.innerHTML=ic('play');return}ap.innerHTML=ic('pause');au=setInterval(()=>{k++;bars.forEach((b,i)=>b.classList.toggle('p',i<k));if(k>=bars.length){clearInterval(au);au=null;k=0;ap.innerHTML=ic('play')}},250)}}
+$('#cmf').onsubmit=e=>{e.preventDefault();const v=$('#cmi').value.trim();if(!v)return;s.cm.push(['Beatriz L.',v]);open(id)};
+if(S.acc.voz)speak(s.t+'. '+s.b)};
+const show=()=>{modal.classList.add('on');dlg.scrollTop=0;setTimeout(()=>dlg.querySelector('button,input')?.focus(),30)};
+const hide=()=>{modal.classList.remove('on');if(au){clearInterval(au);au=null}try{speechSynthesis.cancel()}catch(e){}};
+const speak=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('A leitura em voz alta não está disponível neste navegador.')}};
+/* publish */
+const pub=o=>{const re=o.re&&story(o.re),q=o.q||GQ[0];dlg.dataset.s='';
+dlg.innerHTML=`<button class="ib x" data-x aria-label="Fechar">${ic('x')}</button><h2>Nova memória</h2>${re?`<p class="hint">Em resposta a «${esc(re.t)}»</p>`:''}
+<form id="pf"><div class="field"><span class="lbl">Onde fica guardada?</span><div class="chips" role="radiogroup"><label class="chip"><input type="radio" name="dest" value="pub" checked> Mapa da Cidade (público, passa por moderação)</label><label class="chip"><input type="radio" name="dest" value="priv" ${re?'disabled':''}> O meu mapa (privado)</label></div></div>
+<div class="field"><label for="pf-p">Lugar</label><select id="pf-p">${P.map(p=>`<option value="${p.id}" ${p.id===(o.p||'p1')?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div>
+<div class="field"><label for="pf-ty">Tipo de história</label><select id="pf-ty"><option>Testemunho pessoal</option><option>Memória familiar</option><option>Registo histórico</option></select></div>
+<div class="field" id="pf-srcw" hidden><label for="pf-src">Fonte (obrigatória para factos históricos)</label><input type="text" id="pf-src" placeholder="Ex.: Arquivo Municipal, livro, jornal da época"></div>
+<div class="field"><span class="lbl">Formato</span><div class="chips">${['Texto','Fotografia','Áudio','Vídeo','Antes e depois'].map((f,i)=>`<label class="chip"><input type="radio" name="fmt" value="${f}" ${i?'':'checked'}> ${f}</label>`).join('')}</div><input type="file" id="pf-file" accept="image/*,audio/*,video/*" hidden aria-label="Ficheiro"></div>
+<div class="field"><label for="pf-t">Título</label><input type="text" id="pf-t" maxlength="80"></div>
+<div class="field"><label for="pf-b" id="pf-q">${esc(q)}</label><textarea id="pf-b" placeholder="Conta o que aconteceu, quando e porque é importante para ti."></textarea><button type="button" class="btn sec sm" id="pf-nq" style="justify-self:start">Outra pergunta</button></div>
+<div class="field"><span class="lbl">Temas (até 2)</span><div class="chips" id="pf-th">${TH.map(t=>`<button type="button" class="chip" data-pth="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+<div class="field"><label for="pf-as">Publicar como</label><select id="pf-as">${['Nome','Pseudónimo','Anónimo'].map(a=>`<option ${a===S.as?'selected':''}>${a}</option>`).join('')}</select></div>
+<p class="hint" id="pf-err" role="alert"></p><button class="btn cor">Guardar memória</button></form>`;show();
+let qn=GQ.indexOf(q),pth=new Set();
+$('#pf-nq').onclick=()=>{qn=(qn+1)%GQ.length;$('#pf-q').textContent=GQ[qn]};
+$('#pf-ty').onchange=e=>$('#pf-srcw').hidden=e.target.value!=='Registo histórico';
+dlg.querySelectorAll('[name=fmt]').forEach(r=>r.onchange=()=>$('#pf-file').hidden=r.value==='Texto');
+$('#pf-th').onclick=e=>{const b=e.target.closest('[data-pth]');if(!b)return;const t=b.dataset.pth;if(pth.has(t))pth.delete(t);else if(pth.size<2)pth.add(t);b.classList.toggle('on',pth.has(t))};
+$('#pf').onsubmit=e=>{e.preventDefault();const t=$('#pf-t').value.trim(),b=$('#pf-b').value.trim(),dest=dlg.querySelector('[name=dest]:checked').value,ty=$('#pf-ty').value,src=$('#pf-src').value.trim(),fmt=dlg.querySelector('[name=fmt]:checked').value,pid=$('#pf-p').value,fl=$('#pf-file').files[0];
+const err=!t?'Dá um título à tua memória.':b.length<40?'Conta um pouco mais: a ligação ao lugar é o que dá sentido à história (mínimo 40 caracteres).':dest==='pub'&&ty==='Registo histórico'&&!src?'Indica a fonte: factos históricos precisam de ser verificáveis.':'';
+if(err){$('#pf-err').textContent=err;return}
+const img=fl&&fl.type.startsWith('image/')?URL.createObjectURL(fl):null,p=place(pid);
+if(dest==='priv'){S.mem.push({id:'m'+Date.now(),x:p.x+(Math.random()*40-20),y:p.y+(Math.random()*40-20),t,yr:new Date().getFullYear(),b});hide();toast('Guardada no teu mapa privado. Só tu a vês.');if(S.tab==='eu')euR();return}
+const a=$('#pf-as').value;S.as=a;
+S.mine.unshift({id:'n'+Date.now(),p:pid,t,b,tz:b.length>90?b.slice(0,88)+'…':b,th:pth.size?[...pth]:['Memórias antigas'],a:a==='Anónimo'?'Anónimo':a==='Pseudónimo'?'bea_daserra':'Beatriz L.',yr:new Date().getFullYear(),ty,src,f:img?'foto':'texto',img,alt:t,mine:true,ok:false,re:o.re,lk:0,cm:[]});
+dlg.innerHTML=`<button class="ib x" data-x aria-label="Fechar">${ic('x')}</button><h2>Enviada para moderação</h2><p>Antes de aparecer no Mapa da Cidade, a tua história é verificada:</p>${['Está relacionada com o lugar escolhido','Não tem linguagem ofensiva ou de ódio','Não expõe dados pessoais de outras pessoas','Fotos, áudios e vídeos têm consentimento','Respeita os direitos de autor','Factos históricos têm fonte'].map((c,i)=>`<div class="check"><i class="${i<2?'d':''}"></i>${c}</div>`).join('')}<p class="hint">Podes acompanhar o estado em A minha área. Na demonstração há um botão para simular a aprovação.</p><div class="row"><button class="btn" data-goeu>Ir para A minha área</button><button class="btn sec" data-x>Fechar</button></div>`}};
+/* descobrir */
+const discR=()=>{const v=$('#v-descobrir');const res=all().filter(s=>(!S.th.size||s.th.some(t=>S.th.has(t)))&&(!S.fp||s.p===S.fp)&&(!S.q||(s.t+' '+s.tz).toLowerCase().includes(S.q.toLowerCase()))&&(!S.fe||(S.fe==='a'?s.yr<1980:S.fe==='b'?s.yr>=1980&&s.yr<2000:s.yr>=2000))).sort((a,b)=>S.so==='desc'?b.yr-a.yr:a.yr-b.yr);
+const fr=['Rita C.','Tomás B.','Inês R.'];
+v.innerHTML=`<div class="split"><div class="segc chips" role="tablist"><button class="chip ${S.seg==='temas'?'on':''}" data-seg="temas">Temas</button><button class="chip ${S.seg==='amigos'?'on':''}" data-seg="amigos">Amigos</button></div>
+<div class="col ${S.seg==='temas'?'':'hid'}"><h2>Procurar por temas</h2><p class="meta">Encontra histórias com que te identificas, em qualquer ponto da cidade.</p>
+<div class="field"><input type="search" id="dq" placeholder="Procurar por palavra" aria-label="Procurar" value="${esc(S.q)}"></div>
+<div class="chips">${TH.map(t=>`<button class="chip ${S.th.has(t)?'on':''}" data-th="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+<div class="fil"><select id="dfp" aria-label="Lugar"><option value="">Todos os lugares</option>${P.map(p=>`<option value="${p.id}" ${S.fp===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select><select id="dfe" aria-label="Época"><option value="">Qualquer época</option><option value="a" ${S.fe==='a'?'selected':''}>Antes de 1980</option><option value="b" ${S.fe==='b'?'selected':''}>1980 a 1999</option><option value="c" ${S.fe==='c'?'selected':''}>Desde 2000</option></select><select id="dso" aria-label="Ordenar"><option value="desc">Mais recentes</option><option value="asc" ${S.so==='asc'?'selected':''}>Mais antigas</option></select></div>
+<p class="meta" style="margin-top:14px">${res.length} ${res.length===1?'história':'histórias'}</p>${res.map(s=>{const p=place(s.p),r=read(s),f=p.fr.filter(()=>!S.unl.has(p.id));return`<button class="card" data-${r?'open':'gop'}="${r?s.id:p.id}"><p class="st-t">${r?'':ic('lock')}<span>${esc(s.t)}</span></p><p class="tz">${esc(s.tz)}</p><div class="meta" style="margin-top:6px"><span>${esc(p.n)}</span><span>${fd(p)}</span><span>${s.yr}</span>${f.length?`<span>${esc(f[0])} já desbloqueou</span>`:''}</div>${S.sh[s.id]?`<div class="via">Descoberta através de ${esc(S.sh[s.id])}</div>`:''}</button>`}).join('')||'<p class="empty">Nenhuma história com estes filtros. Experimenta tirar um tema.</p>'}</div>
+<div class="col ${S.seg==='amigos'?'':'hid'}"><h2>Amigos</h2>
+<h3>Pedidos de acesso</h3>${S.inreq.map((r,i)=>{const s=story(r.sid);return`<div class="card"><b>${esc(r.who)}</b> pede-te acesso a «${esc(s.t)}».<div class="ask">${r.st==='pend'?`<button class="btn sm" data-acc="${i}">Aceitar</button><button class="btn sec sm" data-den="${i}">Recusar</button>`:`<span class="hint">${r.st==='ok'?'Aceitaste. '+esc(r.who)+' já pode ler esta história.':'Recusaste o pedido.'}</span>`}</div></div>`}).join('')}
+<h3>Os teus amigos</h3>${fr.map(f=>`<div class="person"><span class="av">${f.split(' ').map(w=>w[0]).join('')}</span><div class="who"><b>${esc(f)}</b><small>${{'Rita C.':'14 lugares desbloqueados · 6 histórias','Tomás B.':'9 lugares desbloqueados · 2 histórias','Inês R.':'11 lugares desbloqueados · 4 histórias'}[f]}</small></div><button class="btn sec sm" data-chat="${esc(f)}">${ic('msg')}Mensagem</button></div>`).join('')}
+<h3>Atividade</h3><div class="card"><b>Inês R.</b> publicou «Fotografias de casamento na ponte».<div class="meta">Ponte pedonal da Carpinteira · há 2 horas</div></div><div class="card"><b>Rita C.</b> desbloqueou 2 lugares esta semana.<div class="meta">Os lugares que cada pessoa visita nunca são mostrados.</div></div>
+<h3>Sugestões para seguir</h3>${['Graça L.','Joaquim M.','Djamila T.'].map(f=>`<div class="person"><span class="av" style="background:var(--corbg)">${f[0]}</span><div class="who"><b>${f}</b><small>Publicou histórias em lugares que desbloqueaste</small></div><button class="btn sec sm" data-follow>Seguir</button></div>`).join('')}</div></div>`;
+const q=$('#dq');q.oninput=()=>{S.q=q.value;const pos=q.selectionStart;discR();const n=$('#dq');n.focus();n.setSelectionRange(pos,pos)};
+$('#dfp').onchange=e=>{S.fp=e.target.value;discR()};$('#dfe').onchange=e=>{S.fe=e.target.value;discR()};$('#dso').onchange=e=>{S.so=e.target.value;discR()}};
+/* eu */
+const euR=()=>{const v=$('#v-eu'),desc=Object.keys(S.sh).length+all().filter(s=>S.unl.has(s.p)).length,pubn=S.mine.length;
+const accOn=[S.acc.z>1&&'texto maior',S.acc.hc&&'alto contraste',S.acc.rd&&'letra de leitura fácil',S.acc.voz&&'leitura em voz alta',S.acc.leg&&'legendas e transcrições',S.acc.vis&&'alertas visuais',S.acc.mob&&'zona de desbloqueio alargada',S.acc.calm&&'menos animação'].filter(Boolean);
+const rk=[['Rita C.',23],['Beatriz L.',desc],['Inês R.',17],['Tomás B.',12]].sort((a,b)=>b[1]-a[1]),mx=rk[0][1]||1;
+let mm=world;S.mem.forEach(m=>mm+=`<g transform="translate(${m.x.toFixed(0)} ${m.y.toFixed(0)})"><circle r="16" fill="#7b5cd6" stroke="var(--bg)" stroke-width="3"/><path d="M-5,0 h10 v7 h-10z M-3,0 v-3 a3,3 0 0 1 6,0 v3" fill="#fff" stroke="#fff" stroke-width="1"/></g>`);
+v.innerHTML=`<div class="eu"><div class="panel prof"><span class="av">BL</span><div><h2 style="margin:0">Beatriz L.</h2><div class="meta">@bea.lopes · Estudante na UBI. Gosto de ouvir as histórias dos mais velhos.</div></div><div class="stats"><div>${desc}<small>histórias descobertas</small></div><div>${S.unl.size}<small>lugares desbloqueados</small></div><div>${pubn}<small>histórias publicadas</small></div></div></div>
+<div class="panel"><h3>O meu mapa</h3><p class="priv">${ic('lock')}Privado. Só tu vês estas memórias e nunca vão para o mapa público sem pedires.</p><div class="minimap"><svg viewBox="150 120 700 520" preserveAspectRatio="xMidYMid slice" aria-label="Mapa pessoal com ${S.mem.length} memórias">${mm}</svg></div>
+${S.mem.map(m=>`<div class="person"><div class="who"><b>${esc(m.t)}</b><small>${m.yr} · ${esc(m.b)}</small></div><button class="btn sec sm" data-share="${m.id}">Partilhar</button></div>`).join('')}<div class="row" style="margin-top:12px"><button class="btn sm" data-pubpriv>${ic('plus')}Guardar memória</button></div></div>
+<div class="panel"><h3>As minhas publicações</h3>${S.mine.length?S.mine.map(s=>`<div class="person"><div class="who"><b>${esc(s.t)}</b><small>${esc(place(s.p).n)} · publicada como ${esc(s.a)}</small></div>${s.ok?`<span class="status ok">Aprovada</span><button class="btn sec sm" data-open="${s.id}">Ver</button>`:`<span class="status">Em moderação</span><button class="btn sec sm" data-approve="${s.id}">Simular aprovação</button>`}</div>`).join(''):'<p class="empty">Ainda não publicaste nenhuma história. Experimenta responder à pergunta do dia.</p>'}
+<h3>Guardadas</h3>${[...S.saved].map(id=>story(id)).filter(Boolean).map(s=>`<button class="card" data-open="${s.id}"><p class="st-t"><span>${esc(s.t)}</span></p><div class="meta">${esc(place(s.p).n)}</div></button>`).join('')||'<p class="empty">Nada guardado.</p>'}</div>
+<div class="panel"><h3>Ranking entre amigos</h3><label class="sw"><span>Participar nos rankings</span><input type="checkbox" id="rk" ${S.rank?'checked':''}></label>${S.rank?`<p class="hint">Histórias descobertas. Nunca mostramos que lugares cada pessoa visitou.</p>`+rk.map(r=>`<div class="bar ${r[0]==='Beatriz L.'?'me':''}"><span>${esc(r[0])}</span><i style="width:${(r[1]/mx*100).toFixed(0)}%"></i><span>${r[1]}</span></div>`).join(''):'<p class="empty">Não apareces nos rankings dos teus amigos.</p>'}</div>
+<div class="panel"><h3>Acessibilidade</h3><p>${accOn.length?'Ativo: '+esc(accOn.join(', '))+'.':'Sem adaptações ativas.'}</p><button class="btn sec sm" data-accset>Alterar adaptações</button>
+<h3>Conta e privacidade</h3><div class="field"><label for="as">Publicar por defeito como</label><select id="as">${['Nome','Pseudónimo','Anónimo'].map(a=>`<option ${a===S.as?'selected':''}>${a}</option>`).join('')}</select></div><div class="field"><label for="dm">Quem te pode enviar mensagens</label><select id="dm">${['Amigos','Toda a gente','Ninguém'].map(a=>`<option ${a===S.dm?'selected':''}>${a}</option>`).join('')}</select></div>
+<p class="hint">A tua localização nunca é partilhada com amigos. Podes apagar ou editar qualquer história tua a qualquer momento.</p><button class="btn sec sm" data-reset>Repor demonstração</button></div></div>`;
+$('#rk').onchange=e=>{S.rank=e.target.checked;euR()};$('#as').onchange=e=>S.as=e.target.value;$('#dm').onchange=e=>S.dm=e.target.value};
+/* accessibility signup */
+const NEEDS=[['ver','Vejo mal ou não vejo','Texto maior, alto contraste e histórias lidas em voz alta.',{z:1.3,hc:1,voz:1}],['ouv','Ouço mal ou não ouço','Legendas e transcrições sempre abertas, avisos visuais em vez de sons.',{leg:1,vis:1}],['mob','Tenho mobilidade reduzida','Zona de desbloqueio maior e lugares com acesso sem degraus assinalados.',{mob:1}],['ler','Tenho dificuldade em ler ou concentrar-me','Letra de leitura fácil e menos animações.',{rd:1,calm:1}]];
+const TOG=[['hc','Alto contraste'],['rd','Letra de leitura fácil'],['voz','Ler histórias em voz alta'],['leg','Legendas e transcrições sempre visíveis'],['vis','Avisos visuais em vez de sons'],['mob','Zona de desbloqueio alargada (cerca de 300 m)'],['calm','Menos animações']];
+let rs=1,rset=false;
+const applyAcc=()=>{const a=S.acc;dev.style.setProperty('--z',a.z||1);['hc','rd','calm'].forEach(k=>dev.classList.toggle(k,!!a[k]));pins();sheetR()};
+const regR=()=>{const a=S.acc;let h=`<div class="regin"><div class="steps">${[1,2,3].map(i=>`<i class="${i<=rs?'d':''}"></i>`).join('')}</div>`;
+if(rs===1)h+=`<h2>Criar conta</h2><p class="meta">Passo 1 de 3</p><form id="rf"><div class="field"><label for="r-n">Nome ou pseudónimo</label><input type="text" id="r-n" value="Beatriz L."></div><div class="field"><label for="r-e">Email</label><input type="email" id="r-e" placeholder="nome@exemplo.pt"></div><div class="field"><label for="r-pw">Palavra-passe</label><input type="password" id="r-pw"></div><p class="hint">Protótipo: nada do que escreves aqui é enviado.</p><div class="row"><button class="btn cor">Continuar</button><button type="button" class="btn sec" data-regx>Cancelar</button></div></form>`;
+if(rs===2)h+=`<h2>Queres adaptar a aplicação?</h2><p class="meta">Passo 2 de 3 · opcional</p><p>Escolhe o que te ajuda. Não pedimos diagnósticos e estas escolhas ficam só no teu telemóvel. Podes mudá-las mais tarde em A minha área.</p>
+${NEEDS.map(n=>`<label class="need"><input type="checkbox" data-need="${n[0]}" ${a['n_'+n[0]]?'checked':''}><span><b>${n[1]}</b><small>${n[2]}</small></span></label>`).join('')}
+<h3>Ajustes</h3><div class="field"><label for="r-z">Tamanho do texto: ${Math.round((a.z||1)*100)}%</label><input type="range" id="r-z" min="1" max="1.6" step="0.1" value="${a.z||1}" style="accent-color:var(--corbg)"></div>${TOG.map(t=>`<label class="sw"><span>${t[1]}</span><input type="checkbox" data-tog="${t[0]}" ${a[t[0]]?'checked':''}></label>`).join('')}
+<div class="row" style="margin-top:18px"><button class="btn cor" data-rnext>${rset?'Guardar':'Continuar'}</button><button class="btn sec" data-${rset?'regx':'rskip'}>${rset?'Fechar':'Agora não'}</button></div>`;
+if(rs===3){const on=TOG.filter(t=>a[t[0]]).map(t=>t[1]);h+=`<h2>Está tudo pronto</h2><p class="meta">Passo 3 de 3</p><p>${on.length||a.z>1?'A aplicação vai abrir com estas adaptações:':'A aplicação vai abrir com o aspeto normal.'}</p>${a.z>1?`<div class="check"><i class="d"></i>Texto a ${Math.round(a.z*100)}%</div>`:''}${on.map(o=>`<div class="check"><i class="d"></i>${esc(o)}</div>`).join('')}<div class="row" style="margin-top:18px"><button class="btn cor" data-regx>Entrar na aplicação</button></div>`}
+reg.innerHTML=h+'</div>';
+const f=$('#rf');if(f)f.onsubmit=e=>{e.preventDefault();rs=2;regR()};
+const z=$('#r-z');if(z)z.oninput=()=>{S.acc.z=+z.value;applyAcc();z.previousElementSibling.textContent='Tamanho do texto: '+Math.round(S.acc.z*100)+'%'}};
+const openReg=(set)=>{rset=!!set;rs=set?2:1;regR();reg.classList.add('on');reg.scrollTop=0};
+reg.addEventListener('change',e=>{const n=e.target.dataset.need,t=e.target.dataset.tog;
+if(n){const def=NEEDS.find(x=>x[0]===n)[3];S.acc['n_'+n]=e.target.checked;Object.entries(def).forEach(([k,v])=>{if(e.target.checked)S.acc[k]=k==='z'?Math.max(S.acc.z||1,v):v;else S.acc[k]=k==='z'?1:0});applyAcc();regR()}
+if(t){S.acc[t]=e.target.checked?1:0;applyAcc()}});
+/* routing */
+const TABS={mapa:['map','Mapa'],descobrir:['disc','Descobrir'],eu:['me','A minha área']};
+const tab=t=>{S.tab=t;document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-current',b.dataset.tab===t?'page':'false')});document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));if(t==='descobrir')discR();if(t==='eu')euR();if(t==='mapa')setVB()};
+const rer=()=>{sheetR();if(S.tab==='descobrir')discR();if(S.tab==='eu')euR();if(modal.classList.contains('on')&&dlg.dataset.s&&story(dlg.dataset.s)&&!$('#pf'))open(dlg.dataset.s)};
+const mode=()=>{const h=location.hash.slice(1);const ph=h==='app'||h==='registo';stage.classList.toggle('phone',ph);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===(ph?'app':'site')));vb.w=0;requestAnimationFrame(setVB);if(h==='registo')openReg(false)};
+document.querySelectorAll('.tab').forEach(b=>{const t=TABS[b.dataset.tab];b.innerHTML=ic(t[0])+'<span>'+t[1]+'</span>';b.onclick=()=>tab(b.dataset.tab)});
+$('#meav').onclick=()=>tab('eu');
+$('#bell').onclick=()=>{S.unread=0;bell();dlg.dataset.s='';dlg.innerHTML=`<button class="ib x" data-x aria-label="Fechar">${ic('x')}</button><h2>Notificações</h2>${S.notif.map(n=>`<div class="cm">${esc(n[0])}<b style="color:var(--mut);font-weight:500">${esc(n[1])}</b></div>`).join('')}<p class="hint">As notificações nunca revelam onde um amigo está.</p>`;show()};
+$('#qday').innerHTML=`<div style="flex:1"><small>Pergunta do dia</small><p>${esc(QS[qi])}</p></div><button class="btn sm" id="qbtn">Responder</button>`;
+$('#qbtn').onclick=()=>pub({p:S.sel||'p1',q:QS[qi]});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.mode==='site'?'site':b.dataset.mode});
+window.addEventListener('hashchange',mode);
+dev.addEventListener('click',e=>{const t=e.target.closest('button,[data-x]');if(!t)return;const d=t.dataset;
+if('x' in d){hide();return}
+if(d.sel)sel(d.sel);else if(d.open){open(d.open)}else if(d.gop){hide();tab('mapa');sel(d.gop);vb.cx=place(d.gop).x;vb.cy=place(d.gop).y;setVB()}
+else if(d.walk)walk(d.walk);else if(d.unl)unlock(d.unl);else if(d.ask)ask(d.ask,d.who);else if(d.pub)pub({p:d.pub});
+else if('closeSheet' in d){S.sel=null;sheet.classList.remove('open');pins();sheetR()}
+else if(d.like){S.liked.has(d.like)?S.liked.delete(d.like):S.liked.add(d.like);open(d.like)}
+else if(d.save){S.saved.has(d.save)?S.saved.delete(d.save):S.saved.add(d.save);open(d.save);toast(S.saved.has(d.save)?'Guardada para mais tarde.':'Removida das guardadas.')}
+else if(d.reply){const s=story(d.reply);pub({p:s.p,re:s.id})}
+else if(d.speak){const s=story(d.speak);speak(s.t+'. '+s.b);toast('A ler a história em voz alta.')}
+else if('rep' in d)toast('Denúncia enviada para a equipa de moderação.');
+else if(d.th){S.th.has(d.th)?S.th.delete(d.th):S.th.add(d.th);discR()}
+else if(d.seg){S.seg=d.seg;discR()}
+else if(d.acc){const r=S.inreq[+d.acc];r.st='ok';toast('Partilhaste «'+story(r.sid).t+'» com '+r.who+'.');discR()}
+else if(d.den){S.inreq[+d.den].st='no';discR()}
+else if(d.chat)chat(d.chat);
+else if('follow' in d){t.textContent='A seguir';t.disabled=true}
+else if(d.share){const m=S.mem.find(x=>x.id===d.share);S.mem=S.mem.filter(x=>x.id!==d.share);S.mine.unshift({id:'n'+Date.now(),p:[...P].sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0].id,t:m.t,b:m.b,tz:m.b,th:['Memórias antigas'],a:S.as==='Anónimo'?'Anónimo':'Beatriz L.',yr:m.yr,ty:'Testemunho pessoal',f:'texto',mine:true,ok:false,lk:0,cm:[]});toast('Enviada para moderação. Só aparece no Mapa da Cidade depois de aprovada.');euR()}
+else if('pubpriv' in d){pub({p:'p3'});setTimeout(()=>{const r=dlg.querySelector('[value=priv]');if(r)r.checked=true},0)}
+else if(d.approve){const s=S.mine.find(x=>x.id===d.approve);s.ok=true;notify('A tua história «'+s.t+'» foi aprovada.');toast('Aprovada. Já aparece no Mapa da Cidade.');euR();pins()}
+else if('goeu' in d){hide();tab('eu')}
+else if('accset' in d)openReg(true);
+else if('reset' in d){S=fresh();applyAcc();bell();tab('mapa');toast('Demonstração reposta.')}
+else if('regx' in d){reg.classList.remove('on');if(location.hash==='#registo')history.replaceState(null,'','#app');if(!rset&&rs===3)toast('Bem-vinda, Beatriz.')}
+else if('rnext' in d){if(rset){reg.classList.remove('on');toast('Adaptações guardadas.');euR()}else{rs=3;regR()}}
+else if('rskip' in d){rs=3;regR()}});
+modal.addEventListener('click',e=>{if(e.target===modal)hide()});
+dev.addEventListener('keydown',e=>{if(e.key==='Escape'){if(reg.classList.contains('on'))reg.classList.remove('on');else hide()}});
+const chat=f=>{const L=S.chat[f]||(S.chat[f]=[]);dlg.dataset.s='';dlg.innerHTML=`<button class="ib x" data-x aria-label="Fechar">${ic('x')}</button><h2>${esc(f)}</h2><div class="chat">${L.map(m=>`<div class="bub ${m[2]?'mine':''}">${esc(m[1])}</div>`).join('')||'<p class="empty">Ainda não falaram.</p>'}</div><form id="chf" class="row"><input type="text" id="chi" placeholder="Mensagem" aria-label="Mensagem" style="flex:1"><button class="btn sm">Enviar</button></form><p class="hint">Podes bloquear ou denunciar qualquer pessoa a partir do perfil dela.</p>`;show();
+$('#chf').onsubmit=e=>{e.preventDefault();const v=$('#chi').value.trim();if(!v)return;L.push(['me',v,1]);chat(f);$('#chi').focus()}};
+bell();pins();sheetR();tab('mapa');mode();
+}
+</script>
+</body>
+</html>
